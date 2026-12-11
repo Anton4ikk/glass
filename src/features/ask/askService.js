@@ -22,8 +22,8 @@ const getSettingsService = () => require('../settings/settingsService');
 // The RU/EN switch in Settings sets the language of the conversation; answers
 // follow it, whatever language the question or the screen is in.
 const ANSWER_LANGUAGE_RULES = {
-    ru: 'IMPORTANT: Write your entire answer in Russian.',
-    en: 'IMPORTANT: Write your entire answer in English.',
+    ru: 'IMPORTANT: Write your entire answer in Russian, the way people actually speak it: natural spoken Russian, not bookish and not translated from English.',
+    en: 'IMPORTANT: Write your entire answer in English, the way people actually speak it: natural spoken English, not bookish.',
 };
 
 // The whole state (with the full answer so far) goes over IPC on every
