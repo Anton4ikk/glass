@@ -1,7 +1,9 @@
-const { globalShortcut, screen } = require('electron');
+const { app, globalShortcut, screen } = require('electron');
 const shortcutsRepository = require('./repositories');
 const internalBridge = require('../../bridge/internalBridge');
 const askService = require('../ask/askService');
+
+const LEGACY_QUIT_SHORTCUTS = ['Cmd+Alt+Q', 'Ctrl+Alt+Q'];
 
 
 class ShortcutsService {
@@ -78,6 +80,10 @@ class ShortcutsService {
             nextResponse: isMac ? 'Cmd+]' : 'Ctrl+]',
             scrollUp: isMac ? 'Cmd+Shift+Up' : 'Ctrl+Shift+Up',
             scrollDown: isMac ? 'Cmd+Shift+Down' : 'Ctrl+Shift+Down',
+            // Show/hide plus Option. Kept away from Q: Cmd+Shift+Q and
+            // Cmd+Option+Shift+Q log out of macOS (the latter without asking),
+            // and a global Cmd+Q would stop quitting every other app.
+            quitApp: isMac ? 'Cmd+Alt+\\' : 'Ctrl+Alt+\\',
         };
     }
 
@@ -98,6 +104,12 @@ class ShortcutsService {
 
         const defaults = this.getDefaultKeybinds();
         let needsUpdate = false;
+        // The first quit shortcut was one Shift away from the instant macOS log
+        // out (Cmd+Option+Shift+Q). Move it unless the user picked their own.
+        if (LEGACY_QUIT_SHORTCUTS.includes(keybinds.quitApp)) {
+            keybinds.quitApp = defaults.quitApp;
+            needsUpdate = true;
+        }
         for (const action in defaults) {
             if (!keybinds[action]) {
                 keybinds[action] = defaults[action];
@@ -175,10 +187,22 @@ class ShortcutsService {
         
         sendToRenderer('shortcuts-updated', keybinds);
 
+        // Quit works in every state, also while the windows are hidden.
+        // app.quit() runs the graceful shutdown in index.js (stops Ollama too).
+        const registerQuit = () => {
+            if (!keybinds.quitApp) return;
+            try {
+                globalShortcut.register(keybinds.quitApp, () => app.quit());
+            } catch (e) {
+                console.error(`[Shortcuts] Failed to register quit shortcut (${keybinds.quitApp}):`, e.message);
+            }
+        };
+
         if (registerOnlyToggleVisibility) {
             if (keybinds.toggleVisibility) {
                 globalShortcut.register(keybinds.toggleVisibility, () => this.toggleAllWindowsVisibility());
             }
+            registerQuit();
             console.log('[Shortcuts] registerOnlyToggleVisibility, only toggleVisibility shortcut is registered.');
             return;
         }
@@ -212,6 +236,7 @@ class ShortcutsService {
             if (keybinds.toggleVisibility) {
                 globalShortcut.register(keybinds.toggleVisibility, () => this.toggleAllWindowsVisibility());
             }
+            registerQuit();
             return;
         }
 
@@ -223,6 +248,9 @@ class ShortcutsService {
             switch(action) {
                 case 'toggleVisibility':
                     callback = () => this.toggleAllWindowsVisibility();
+                    break;
+                case 'quitApp':
+                    registerQuit();
                     break;
                 case 'nextStep':
                     callback = () => askService.toggleAskButton(true);

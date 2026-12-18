@@ -5,6 +5,14 @@ const providerSettingsRepository = require('../repositories/providerSettings');
 const { LOCAL_UID } = require('../config/localUser');
 const ollamaModelRepository = require('../repositories/ollamaModel');
 
+// Local models picked by default when no API model is available and nothing
+// valid is selected: small enough for a 16 GB Mac next to a video call, and
+// qwen3.5:4b reads screenshots. Anything else installed is the fallback.
+const PREFERRED_LOCAL_MODELS = {
+    llm: 'qwen3.5:4b',
+    stt: 'whisper-large-v3-turbo',
+};
+
 class ModelStateService extends EventEmitter {
     constructor() {
         super();
@@ -147,7 +155,8 @@ class ModelStateService extends EventEmitter {
                         const provider = this.getProviderForModel(model.id, type);
                         return provider && provider !== 'ollama' && provider !== 'whisper';
                     });
-                    const newModel = apiModel || availableModels[0];
+                    const preferredLocal = availableModels.find(model => model.id === PREFERRED_LOCAL_MODELS[type]);
+                    const newModel = apiModel || preferredLocal || availableModels[0];
                     await this.setSelectedModel(type, newModel.id);
                     console.log(`[ModelStateService] Auto-selected ${type.toUpperCase()} model: ${newModel.id}`);
                 } else {

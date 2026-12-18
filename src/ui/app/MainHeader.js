@@ -19,6 +19,7 @@ const LISTED_SHORTCUTS = [
     { action: 'scrollDown', label: 'Scroll down' },
     { action: 'previousResponse', label: 'Previous answer' },
     { action: 'nextResponse', label: 'Next answer' },
+    { action: 'quitApp', label: 'Quit Glass' },
 ];
 
 // The card has a fixed size so the header window can be sized before the

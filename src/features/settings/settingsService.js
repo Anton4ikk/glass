@@ -162,6 +162,7 @@ const DEFAULT_KEYBINDS = {
         nextResponse: 'Cmd+]',
         scrollUp: 'Cmd+Shift+Up',
         scrollDown: 'Cmd+Shift+Down',
+        quitApp: 'Cmd+Alt+\\',
     },
     windows: {
         moveUp: 'Ctrl+Up',
@@ -176,6 +177,7 @@ const DEFAULT_KEYBINDS = {
         nextResponse: 'Ctrl+]',
         scrollUp: 'Ctrl+Shift+Up',
         scrollDown: 'Ctrl+Shift+Down',
+        quitApp: 'Ctrl+Alt+\\',
     }
 };
 
@@ -375,7 +377,7 @@ async function getSttLanguageSetting() {
         return await settingsRepository.getSttLanguage();
     } catch (error) {
         console.error('[SettingsService] Error getting STT language setting:', error);
-        return 'en'; // Fallback to the schema default
+        return 'ru'; // Fallback to the schema default
     }
 }
 

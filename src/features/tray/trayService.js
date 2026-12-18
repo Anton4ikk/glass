@@ -256,7 +256,8 @@ class TrayService {
             { type: 'separator' },
             {
                 label: 'Quit Glass',
-                accelerator: process.platform === 'darwin' ? 'Cmd+Q' : undefined,
+                // Shown only: the global shortcut is registered by shortcutsService.
+                accelerator: this.keybinds.quitApp,
                 registerAccelerator: false,
                 click: () => app.quit(),
             }

@@ -31,3 +31,26 @@ test('the actions treated as unhandled really have no handler', () => {
     const service = fs.readFileSync(path.join(__dirname, '..', 'src', 'features', 'shortcuts', 'shortcutsService.js'), 'utf8');
     for (const action of UNHANDLED) assert.ok(!service.includes(`case '${action}':`), action);
 });
+
+test('a saved Cmd+Option+Q quit shortcut moves off Q, a custom one stays', async () => {
+    const os = require('os');
+    const sqliteClient = require('../src/features/common/services/sqliteClient');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'glass-shortcuts-'));
+    sqliteClient.connect(path.join(tmpDir, 'test.db'));
+    try {
+        await sqliteClient.initTables();
+        const defaults = shortcutsService.getDefaultKeybinds();
+        assert.ok(!/\+Q$/.test(defaults.quitApp), defaults.quitApp);
+
+        await shortcutsService.saveKeybinds({ ...defaults, quitApp: 'Cmd+Alt+Q' });
+        assert.equal((await shortcutsService.loadKeybinds()).quitApp, defaults.quitApp);
+        // Saved back, so it no longer depends on the migration.
+        assert.equal((await shortcutsService.loadKeybinds()).quitApp, defaults.quitApp);
+
+        await shortcutsService.saveKeybinds({ ...defaults, quitApp: 'Cmd+Alt+K' });
+        assert.equal((await shortcutsService.loadKeybinds()).quitApp, 'Cmd+Alt+K');
+    } finally {
+        sqliteClient.close();
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+});

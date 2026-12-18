@@ -582,7 +582,7 @@ export class SettingsView extends LitElement {
         this.ollamaModels = [];
         this.installingModels = {}; // { modelName: progress }
         this.whisperModels = [];
-        this.sttLanguage = 'en';
+        this.sttLanguage = 'ru';
         this.askThinking = false;
         this.activeSection = null;
         this.whisperProgressTracker = null;
@@ -1013,8 +1013,14 @@ export class SettingsView extends LitElement {
             this.shortcuts = keybinds;
         };
         
+        // Invisibility can also be toggled from the tray menu.
+        this._contentProtectionListener = (event, enabled) => {
+            this.isContentProtectionOn = enabled;
+        };
+
         window.api.settingsView.onSettingsUpdated(this._settingsUpdatedListener);
         window.api.settingsView.onShortcutsUpdated(this._shortcutListener);
+        window.api.settingsView.onContentProtectionChanged(this._contentProtectionListener);
     }
 
     cleanupIpcListeners() {
@@ -1025,6 +1031,9 @@ export class SettingsView extends LitElement {
         }
         if (this._shortcutListener) {
             window.api.settingsView.removeOnShortcutsUpdated(this._shortcutListener);
+        }
+        if (this._contentProtectionListener) {
+            window.api.settingsView.removeOnContentProtectionChanged(this._contentProtectionListener);
         }
     }
 

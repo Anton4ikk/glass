@@ -2,20 +2,16 @@ const { BrowserWindow, globalShortcut, screen, app } = require('electron');
 const WindowLayoutManager = require('./windowLayoutManager');
 const SmoothMovementManager = require('./smoothMovementManager');
 const path = require('node:path');
-const os = require('os');
 const shortcutsService = require('../features/shortcuts/shortcutsService');
 const internalBridge = require('../bridge/internalBridge');
 const { setStealthCursor, attachStealthCursor } = require('./stealthCursor');
 
 let liquidGlass;
-const isLiquidGlassSupported = () => {
-    if (process.platform !== 'darwin') {
-        return false;
-    }
-    const majorVersion = parseInt(os.release().split('.')[0], 10);
-    // macOS 26 is Darwin 25, so this keeps liquid glass off for now.
-    return majorVersion >= 26;
-};
+// Liquid glass stays off. With it the windows drop their own dark backgrounds
+// (glass-bypass.css) and the "bubbles" material alone is too transparent to
+// read over a light wallpaper. The former check (Darwin >= 26) was meant to
+// keep it off but switched it on with macOS 27 (Darwin 27).
+const isLiquidGlassSupported = () => false;
 let shouldUseLiquidGlass = isLiquidGlassSupported();
 if (shouldUseLiquidGlass) {
     try {
@@ -406,6 +402,11 @@ const setContentProtection = (status) => {
         }
     });
     internalBridge.emit('window:contentProtectionChanged', { enabled: isContentProtectionOn });
+    // The tray menu toggles it too: keep the settings button label in step.
+    const settings = windowPool.get('settings');
+    if (settings && !settings.isDestroyed()) {
+        settings.webContents.send('content-protection-changed', isContentProtectionOn);
+    }
 };
 
 // While invisible, windows that don't need the keyboard appear without taking focus:

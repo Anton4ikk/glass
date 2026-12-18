@@ -11,6 +11,7 @@ const displayNameMap = {
     moveDown: 'Move Down Window',
     scrollUp: 'Scroll Up Response',
     scrollDown: 'Scroll Down Response',
+    quitApp: 'Quit Glass',
   };
 
 export class ShortcutSettingsView extends LitElement {

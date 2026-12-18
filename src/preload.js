@@ -179,6 +179,8 @@ contextBridge.exposeInMainWorld('api', {
     getPresets: () => ipcRenderer.invoke('settings:getPresets'),
     getContentProtectionStatus: () => ipcRenderer.invoke('get-content-protection-status'),
     toggleContentProtection: () => ipcRenderer.invoke('toggle-content-protection'),
+    onContentProtectionChanged: (callback) => ipcRenderer.on('content-protection-changed', callback),
+    removeOnContentProtectionChanged: (callback) => ipcRenderer.removeListener('content-protection-changed', callback),
     getCurrentShortcuts: () => ipcRenderer.invoke('settings:getCurrentShortcuts'),
     openShortcutSettingsWindow: () => ipcRenderer.invoke('shortcut:openShortcutSettingsWindow'),
 

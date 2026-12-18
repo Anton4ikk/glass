@@ -87,3 +87,42 @@ describe('LLM selection survives unrelated state changes', () => {
         assert.equal((await modelStateService.getSelectedModels()).llm, 'gpt-4.1');
     });
 });
+
+describe('Default local models', () => {
+    test('picks Whisper Large v3 Turbo over other installed weights', async () => {
+        installed = new Set(['whisper-base', 'whisper-large-v3-turbo', 'whisper-medium']);
+        await selectWhisper('whisper-tiny');
+
+        await modelStateService.handleLocalAIStateChange('whisper', { installed: true, running: true });
+
+        assert.equal((await modelStateService.getSelectedModels()).stt, 'whisper-large-v3-turbo');
+    });
+
+    test('picks qwen3.5:4b over other installed Ollama models', async () => {
+        const ollamaService = require('../src/features/common/services/ollamaService');
+        const localAIManager = require('../src/features/common/services/localAIManager');
+        const originalSync = ollamaService.syncState;
+        const originalWarmUp = localAIManager.warmUpModel;
+        // The real sync and warm-up would talk to the Ollama on this machine.
+        ollamaService.syncState = async () => {};
+        localAIManager.warmUpModel = async () => {};
+        try {
+            const ollamaModels = require('../src/features/common/repositories/ollamaModel');
+            for (const name of ['gemma4:e4b-it-qat', 'llama3.2:3b', 'qwen3.5:4b']) {
+                sqliteClient.getDb()
+                    .prepare('INSERT INTO ollama_models (name, size, installed, installing) VALUES (?, ?, 1, 0)')
+                    .run(name, '1 GB');
+            }
+            assert.equal(ollamaModels.getInstalledModels()[0].name, 'gemma4:e4b-it-qat');
+            const repo = require('../src/features/common/repositories/providerSettings');
+            await repo.upsert('ollama', { api_key: 'local' });
+
+            await modelStateService._autoSelectAvailableModels(['llm']);
+
+            assert.equal((await modelStateService.getSelectedModels()).llm, 'qwen3.5:4b');
+        } finally {
+            ollamaService.syncState = originalSync;
+            localAIManager.warmUpModel = originalWarmUp;
+        }
+    });
+});

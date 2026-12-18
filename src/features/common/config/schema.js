@@ -5,7 +5,7 @@ const LATEST_SCHEMA = {
             { name: 'display_name', type: 'TEXT NOT NULL' },
             { name: 'email', type: 'TEXT NOT NULL' },
             { name: 'created_at', type: 'INTEGER' },
-            { name: 'stt_language', type: 'TEXT DEFAULT \'en\'' },
+            { name: 'stt_language', type: 'TEXT DEFAULT \'ru\'' },
             { name: 'ask_thinking', type: 'INTEGER DEFAULT 0' },
             { name: 'about_me', type: 'TEXT DEFAULT \'\'' }
         ]

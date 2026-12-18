@@ -60,7 +60,7 @@ describe('sqliteClient schema sync', () => {
         assert.deepEqual(columnsOf('users'), LATEST_SCHEMA.users.columns.map(c => c.name));
         const row = sqliteClient.getDb().prepare('SELECT * FROM users WHERE uid = ?').get('u1');
         assert.equal(row.display_name, 'Old');
-        assert.equal(row.stt_language, 'en'); // column default applied to existing rows
+        assert.equal(row.stt_language, 'ru'); // column default applied to existing rows
     });
 
     test('migrates per-user provider_settings to one row per provider, keeping the newest', async () => {

@@ -121,8 +121,8 @@ class ListenService {
             try {
                 language = await require('../settings/settingsService').getSttLanguageSetting();
             } catch (error) {
-                console.warn('[ListenService] Could not read STT language setting, falling back to "en":', error.message);
-                language = 'en';
+                console.warn('[ListenService] Could not read STT language setting, falling back to "ru":', error.message);
+                language = 'ru';
             }
         }
 

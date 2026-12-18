@@ -95,7 +95,7 @@ function deletePreset(id, uid) {
 // on the short chunks Glass feeds it and drifts to English mid-conversation,
 // so the language is an explicit user choice rather than a guess.
 const SUPPORTED_STT_LANGUAGES = ['en', 'ru'];
-const DEFAULT_STT_LANGUAGE = 'en';
+const DEFAULT_STT_LANGUAGE = 'ru';
 
 function normalizeSttLanguage(language) {
     return SUPPORTED_STT_LANGUAGES.includes(language) ? language : DEFAULT_STT_LANGUAGE;
