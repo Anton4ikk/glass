@@ -98,7 +98,7 @@ describe('Default local models', () => {
         assert.equal((await modelStateService.getSelectedModels()).stt, 'whisper-large-v3-turbo');
     });
 
-    test('picks qwen3.5:4b over other installed Ollama models', async () => {
+    test('picks gemma4 over other installed Ollama models', async () => {
         const ollamaService = require('../src/features/common/services/ollamaService');
         const localAIManager = require('../src/features/common/services/localAIManager');
         const originalSync = ollamaService.syncState;
@@ -108,18 +108,18 @@ describe('Default local models', () => {
         localAIManager.warmUpModel = async () => {};
         try {
             const ollamaModels = require('../src/features/common/repositories/ollamaModel');
-            for (const name of ['gemma4:e4b-it-qat', 'llama3.2:3b', 'qwen3.5:4b']) {
+            for (const name of ['deepseek-r1:7b', 'gemma4:e4b-it-qat', 'qwen3.5:4b']) {
                 sqliteClient.getDb()
                     .prepare('INSERT INTO ollama_models (name, size, installed, installing) VALUES (?, ?, 1, 0)')
                     .run(name, '1 GB');
             }
-            assert.equal(ollamaModels.getInstalledModels()[0].name, 'gemma4:e4b-it-qat');
+            assert.equal(ollamaModels.getInstalledModels()[0].name, 'deepseek-r1:7b');
             const repo = require('../src/features/common/repositories/providerSettings');
             await repo.upsert('ollama', { api_key: 'local' });
 
             await modelStateService._autoSelectAvailableModels(['llm']);
 
-            assert.equal((await modelStateService.getSelectedModels()).llm, 'qwen3.5:4b');
+            assert.equal((await modelStateService.getSelectedModels()).llm, 'gemma4:e4b-it-qat');
         } finally {
             ollamaService.syncState = originalSync;
             localAIManager.warmUpModel = originalWarmUp;

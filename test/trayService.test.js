@@ -15,7 +15,9 @@ class FakeTray {
         this.destroyed = false;
         created.push(this);
     }
-    setToolTip() {}
+    setToolTip(text) {
+        this.toolTip = text;
+    }
     setImage() {}
     setIgnoreDoubleClickEvents() {}
     setContextMenu() {}
@@ -108,5 +110,32 @@ describe('TrayService: hide icon while invisible', () => {
         const item = trayService._buildMenu().find(i => /Icon While Invisible/.test(i.label || ''));
         assert.ok(item, 'menu item exists');
         assert.equal(item.checked, true);
+    });
+});
+
+describe('TrayService: tooltip while invisible', () => {
+    beforeEach(() => {
+        trayService.destroy();
+        trayService.disposed = false;
+        prefs.clear();
+        protectionOn = true;
+        trayService.applyTrayVisibility();
+    });
+
+    // A tooltip is its own native window and shows up in a screen share.
+    test('the icon has no tooltip while invisible', () => {
+        assert.equal(trayService.tray.toolTip, '');
+    });
+
+    test('the tooltip comes back when invisibility is turned off', async () => {
+        protectionOn = false;
+        internalBridge.emit('window:contentProtectionChanged', { enabled: false });
+        await tick();
+        assert.equal(trayService.tray.toolTip, 'Glass');
+
+        protectionOn = true;
+        internalBridge.emit('window:contentProtectionChanged', { enabled: true });
+        await tick();
+        assert.equal(trayService.tray.toolTip, '');
     });
 });

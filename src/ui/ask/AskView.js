@@ -1,5 +1,6 @@
 import { html, css, LitElement } from '../../ui/assets/lit-core-2.7.4.min.js';
 import { parser, parser_write, parser_end, default_renderer } from '../../ui/assets/smd.js';
+import { splitKeyAnswer } from './keyAnswer.js';
 
 export class AskView extends LitElement {
     static properties = {
@@ -135,6 +136,20 @@ export class AskView extends LitElement {
             word-wrap: normal !important;
             word-break: normal !important;
             display: block !important;
+        }
+
+        /* The bare key answers ("4 · Христофор Колумб") from the first line of
+           the answer: large, to be caught at a glance mid-call. */
+        .key-answer {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .key-answer:empty {
+            display: none;
         }
 
         .response-container p code {
@@ -1067,15 +1082,25 @@ export class AskView extends LitElement {
 
     renderStreamingMarkdown(responseContainer) {
         try {
-            const currentText = this.currentResponse;
+            // The key answer line gets its own element; the parser renders the rest.
+            let keyEl = responseContainer.querySelector(':scope > .key-answer');
+            let bodyEl = responseContainer.querySelector(':scope > .response-body');
+            if (!keyEl || !bodyEl) {
+                responseContainer.innerHTML = '<div class="key-answer"></div><div class="response-body"></div>';
+                keyEl = responseContainer.firstElementChild;
+                bodyEl = responseContainer.lastElementChild;
+            }
+            const { key, body: currentText } = splitKeyAnswer(this.currentResponse);
+            if (keyEl.textContent !== key) keyEl.textContent = key;
+
             // The parser only appends. A text that does not continue the one
             // rendered is another answer (stepped to with the history
             // shortcuts, or shown again for a repeated question): start over.
             const otherAnswer = !!this.smdParser && !currentText.startsWith(this.smdText || '');
 
-            const fresh = !this.smdParser || this.smdContainer !== responseContainer || otherAnswer;
+            const fresh = !this.smdParser || this.smdContainer !== bodyEl || otherAnswer;
             if (fresh) {
-                this.smdContainer = responseContainer;
+                this.smdContainer = bodyEl;
                 this.smdContainer.innerHTML = '';
 
                 const renderer = default_renderer(this.smdContainer);

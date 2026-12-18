@@ -7,9 +7,11 @@ const ollamaModelRepository = require('../repositories/ollamaModel');
 
 // Local models picked by default when no API model is available and nothing
 // valid is selected: small enough for a 16 GB Mac next to a video call, and
-// qwen3.5:4b reads screenshots. Anything else installed is the fallback.
+// it reads screenshots. On interview questions gemma4 was right more often and
+// kept the key answer line shorter than qwen3.5:4b (which also ran ~2x slower).
+// Anything else installed is the fallback.
 const PREFERRED_LOCAL_MODELS = {
-    llm: 'qwen3.5:4b',
+    llm: 'gemma4:e4b-it-qat',
     stt: 'whisper-large-v3-turbo',
 };
 

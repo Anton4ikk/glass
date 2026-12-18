@@ -509,7 +509,7 @@ export class SummaryView extends LitElement {
                                               class="markdown-content question-item"
                                               data-markdown-id="question-${index}"
                                               data-original-text="${question}"
-                                              title="Answer this in Ask"
+                                              aria-label="Answer this in Ask"
                                               @click=${() => this.handleRequestClick(question)}
                                           >
                                               ${question}

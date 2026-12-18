@@ -50,7 +50,7 @@ class TrayService {
         if (this.tray && !this.tray.isDestroyed()) return;
 
         this.tray = new Tray(this._buildIcon(this.isListening));
-        this.tray.setToolTip(this.isListening ? 'Glass - listening' : 'Glass');
+        this.tray.setToolTip(this._toolTipText());
         if (process.platform === 'darwin') {
             this.tray.setIgnoreDoubleClickEvents(true);
         }
@@ -84,7 +84,17 @@ class TrayService {
             this._destroyTray();
         } else {
             this._createTray();
+            this._refreshIcon();
         }
+    }
+
+    // A tooltip is a separate native window that content protection doesn't
+    // cover (checked on macOS 27: it shows up in a ScreenCaptureKit capture), so
+    // while invisible the icon has none.
+    _toolTipText() {
+        const { getContentProtectionStatus } = require('../../window/windowManager');
+        if (getContentProtectionStatus()) return '';
+        return this.isListening ? 'Glass - listening' : 'Glass';
     }
 
     _getHideTrayWhileInvisiblePreference() {
@@ -112,7 +122,7 @@ class TrayService {
     _refreshIcon() {
         if (!this.tray || this.tray.isDestroyed()) return;
         this.tray.setImage(this._buildIcon(this.isListening));
-        this.tray.setToolTip(this.isListening ? 'Glass - listening' : 'Glass');
+        this.tray.setToolTip(this._toolTipText());
     }
 
     async _refreshKeybinds() {
